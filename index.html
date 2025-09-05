@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weaponization & The Medibank Breach</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+        }
+        .card-container {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div id="app" class="w-full max-w-5xl bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 card-container">
+        <!-- Header Section -->
+        <div class="text-center mb-6 border-b border-gray-700 pb-4">
+            <h1 class="text-xl md:text-2xl font-bold text-cyan-400">Weaponization & The Medibank Breach</h1>
+            <p class="text-gray-400 mt-2">An interactive look at the Weaponization phase using the MITRE ATT&CK® Framework.</p>
+        </div>
+
+        <!-- Interactive Content Area -->
+        <div id="interactive-area">
+            <!-- Content will be dynamically inserted here by JavaScript -->
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div id="navigation-area" class="mt-6 text-center">
+            <!-- Navigation buttons will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        const scenarios = [
+            {
+                title: "Step 1: Weaponizing the Stolen Credential",
+                scenario: "Having acquired a contractor's valid login details, the attacker's next step is to make them usable. They don't need to build malware; the credential *is* the weapon. They prepare to use it by configuring a standard remote access client (VPN) to connect to Medibank's network gateway.",
+                question: "Which MITRE ATT&CK® technique best describes the asset the attacker is leveraging?",
+                options: [
+                    { id: "T1078", name: "Valid Accounts" },
+                    { id: "T1190", name: "Exploit Public-Facing Application" },
+                    { id: "T1200", name: "Hardware Additions" }
+                ],
+                correctAnswer: "T1078",
+                explanation: "Correct. In the <strong>Weaponization</strong> phase, the attacker prepares their tool. Here, the 'weapon' isn't malicious code, but a legitimate credential. <strong>T1078 - Valid Accounts</strong> is central to this attack, as the entire intrusion hinges on using an existing, trusted account to bypass defenses."
+            },
+            {
+                title: "Step 2: Preparing the Delivery Mechanism",
+                scenario: "The attacker's 'payload' (the stolen credential) needs a delivery vehicle. Based on their earlier reconnaissance, they know Medibank uses a specific VPN for remote access. The attacker prepares this legitimate software, setting it up to use the stolen credential for authentication.",
+                question: "Which technique describes the target of this weaponized credential?",
+                options: [
+                    { id: "T1133", name: "External Remote Services" },
+                    { id: "T1059", name: "Command and Scripting Interpreter" },
+                    { id: "T1090", name: "Proxy" }
+                ],
+                correctAnswer: "T1133",
+                explanation: "Excellent. The weaponized credential is aimed at a specific entry point. <strong>T1133 - External Remote Services</strong> represents services like VPNs that are meant for legitimate remote users. By targeting this service with a valid account, attackers can walk straight through the digital front door."
+            }
+        ];
+
+        let currentScenarioIndex = 0;
+
+        const interactiveArea = document.getElementById('interactive-area');
+        const navigationArea = document.getElementById('navigation-area');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            interactiveArea.innerHTML = `
+                <div class="bg-gray-700/50 p-6 rounded-lg">
+                    <h2 class="text-lg font-semibold text-cyan-300 mb-3">${scenario.title}</h2>
+                    <p class="text-gray-300 mb-4 leading-relaxed">${scenario.scenario}</p>
+                    <p class="font-medium text-gray-200 mb-4">${scenario.question}</p>
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        ${scenario.options.map(opt => `
+                            <button data-id="${opt.id}" class="option-btn w-full text-left p-3 bg-gray-600 rounded-md hover:bg-cyan-600 transition duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                                <span class="font-mono">${opt.id}:</span> ${opt.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-area" class="mt-4 p-4 rounded-md text-gray-200 hidden leading-relaxed"></div>
+                </div>
+            `;
+            navigationArea.innerHTML = '';
+            addOptionListeners();
+        }
+
+        function addOptionListeners() {
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach(button => {
+                button.addEventListener('click', handleOptionClick);
+            });
+        }
+
+        function handleOptionClick(event) {
+            const selectedId = event.currentTarget.dataset.id;
+            const scenario = scenarios[currentScenarioIndex];
+            const feedbackArea = document.getElementById('feedback-area');
+            const optionsContainer = document.getElementById('options-container');
+
+            optionsContainer.querySelectorAll('button').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-cyan-600');
+                if (btn.dataset.id === scenario.correctAnswer) {
+                    btn.classList.add('bg-green-600', 'text-white');
+                } else if (btn.dataset.id === selectedId) {
+                    btn.classList.add('bg-red-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            feedbackArea.innerHTML = scenario.explanation;
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.classList.add('bg-gray-600');
+
+            if (currentScenarioIndex < scenarios.length - 1) {
+                navigationArea.innerHTML = `<button id="next-btn" class="px-6 py-2 bg-cyan-500 text-gray-900 font-semibold rounded-md hover:bg-cyan-400 transition duration-200">Next Step</button>`;
+                document.getElementById('next-btn').addEventListener('click', () => {
+                    currentScenarioIndex++;
+                    renderScenario(currentScenarioIndex);
+                });
+            } else {
+                renderCompletion();
+            }
+        }
+
+        function renderCompletion() {
+            interactiveArea.innerHTML = `
+                <div class="text-center bg-gray-700/50 p-6 rounded-lg">
+                    <h2 class="text-xl font-bold text-green-400">Phase 2: Weaponization Complete</h2>
+                    <p class="text-gray-300 mt-4 leading-relaxed">
+                        You've explored the Weaponization phase. In modern attacks, the 'weapon' is not always malware. For the Medibank breach, a single, valid credential was weaponized by pairing it with legitimate remote access software. This allowed the attacker to prepare for the next phase: Delivery.
+                    </p>
+                    <p class="mt-4 text-cyan-400">Goal of this phase: <a href="https://attack.mitre.org/tactics/TA0001/" target="_blank" class="underline hover:text-cyan-200">TA0001 - Initial Access</a></p>
+                </div>
+            `;
+            navigationArea.innerHTML = `<button id="restart-btn" class="px-6 py-2 bg-gray-600 text-white font-semibold rounded-md hover:bg-gray-500 transition duration-200">Start Over</button>`;
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                currentScenarioIndex = 0;
+                renderScenario(currentScenarioIndex);
+            });
+        }
+        
+        renderScenario(currentScenarioIndex);
+    </script>
+
+</body>
+</html>
+
